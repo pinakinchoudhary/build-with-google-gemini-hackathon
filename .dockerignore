@@ -1,0 +1,12 @@
+.venv
+.env
+.env.*
+.git
+WORKLOG.md
+claude-prompt.md
+data/protocols
+eval
+tests
+deploy
+scripts
+**/__pycache__

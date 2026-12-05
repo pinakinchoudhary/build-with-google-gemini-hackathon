@@ -1,0 +1,31 @@
+.env
+.env.*
+!.env.example
+*.json.key
+*-key.json
+service-account*.json
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+.DS_Store
+eval/audio/generated/
+eval/audio/mixed/
+eval/runs/
+.staging/
+node_modules/
+claude-prompt.md
+
+# private study notes (never commit)
+WORKLOG.md
+worklog/
+
+# source PDFs are downloaded by scripts/fetch_protocols.sh (see data/protocols/SOURCES.md)
+data/protocols/*.pdf
+data/protocols/*.html
+ui_shots/
+demo/

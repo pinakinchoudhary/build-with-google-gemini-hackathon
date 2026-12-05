@@ -1,0 +1,3 @@
+GE_APP_ID=gemini-enterprise-17964899_1796489915267
+GE_LOCATION=global
+GE_AGENT=projects/808264328864/locations/global/collections/default_collection/engines/gemini-enterprise-17964899_1796489915267/assistants/default_assistant/agents/3935069022508278213

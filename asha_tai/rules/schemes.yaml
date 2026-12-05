@@ -1,0 +1,46 @@
+# Maternity scheme rules (deterministic). Amounts verified 2026-12-05 against the cited official pages.
+sources:
+  pmmvy_wcd:
+    title: "Ministry of Women and Child Development, Pradhan Mantri Matru Vandana Yojana (wcd.gov.in), retrieved 2026-12-05"
+    url: https://wcd.gov.in/offerings/pradhan-mantri-matru-vandana-yojana
+    file: data/protocols/wcd_pmmvy_offerings_page_2026-12-05.html
+  pmmvy_pib:
+    title: "PIB backgrounder on PMMVY (24 Aug 2025)"
+    url: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/aug/doc2025825619601.pdf
+    file: data/protocols/pib_pmmvy_backgrounder_2025-08-24.pdf
+  jsy_annex:
+    title: "MoHFW SBA guidelines (2010), Annexure II: JSY cash assistance"
+    url: https://nhm.gov.in/images/pdf/programmes/maternal-health/guidelines/sba_guidelines_for_skilled_attendance_at_birth.pdf
+    file: data/protocols/mohfw_sba_guidelines_anc_skilled_attendance_2010.pdf
+  jsy_pib:
+    title: "PIB release on JSY (21 Jun 2019, PRID 1575157)"
+    url: https://pib.gov.in/PressReleasePage.aspx?PRID=1575157
+    file: data/protocols/pib_jsy_press_release_2019-06-21_PRID1575157.html
+  jssk:
+    title: "MoHFW, JSSK Dietary Norms operational guidelines (2018)"
+    url: https://nhm.gov.in/New_Updates_2018/NHM_Components/RMNCHA/MH/Guidelines/JSSK_Final_English.pdf
+    file: data/protocols/jssk_dietary_norms_operational_guidelines_2018.pdf
+
+# JSY "Low Performing States" (SBA guidelines p.109-110; same list in PIB 2019). Others are HPS.
+jsy_lps_states: [Uttar Pradesh, Uttarakhand, Bihar, Jharkhand, Madhya Pradesh, Chhattisgarh, Assam, Rajasthan, Odisha, Orissa, Jammu and Kashmir]
+
+schemes:
+  PMMVY:
+    name: "Pradhan Mantri Matru Vandana Yojana"
+    first_child_inr: 5000
+    instalments: [{amount_inr: 3000, when: "on registration of pregnancy and at least one ANC within 6 months of LMP"},
+                  {amount_inr: 2000, when: "after childbirth, child registered and vaccines due up to 14 weeks received"}]
+    second_child_girl_inr: 6000
+    documents: [mcp_card, bank_account_linked]
+    source: {doc: pmmvy_wcd, page: "PMMVY page, benefits section", quote: "In case of the first child the amount of ₹ 5000 in two instalments and for the second child, the benefit of ₹ 6000 will be provided subject to second child is a girl child"}
+  JSY:
+    name: "Janani Suraksha Yojana"
+    rural_mother_inr: {LPS: 1400, HPS: 700}
+    condition: "institutional delivery (cash assistance to the mother)"
+    documents: [mcp_card, bank_account_linked]
+    source: {doc: jsy_annex, page: "p. 110 (PDF p. 123), Annexure II", quote: "LPS 1400 600 2000 ... HPS 700 200* 900"}
+  JSSK:
+    name: "Janani Shishu Suraksha Karyakram"
+    cash_inr: 0
+    entitlements: "free delivery including C-section, free transport home-facility-home, diet, diagnostics, medicines, blood"
+    source: {doc: jssk, page: "p. 2 (PDF p. 12)", quote: "every pregnant woman is entitled to free delivery, including caesarean section, in public health institutions"}

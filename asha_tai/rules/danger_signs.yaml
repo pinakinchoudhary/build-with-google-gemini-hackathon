@@ -1,0 +1,238 @@
+# ASHA तAI maternal danger-sign rules (antenatal). Deterministic; evaluated by engine.py.
+#
+# Levels used by this prototype:
+#   RED    = a danger sign the cited source says needs referral now (FRU / 24-hour PHC / "immediately").
+#            Every RED raises a referral that a Medical Officer must approve.
+#   YELLOW = high-risk or follow-up finding (counsel, re-check, non-emergency referral).
+#   GREEN  = no rule fired and all required vitals present and plausible.
+#
+# Every rule cites a document in data/protocols/ and a page: "p. <printed> (PDF p. <physical>)".
+# Thresholds are copied from the sources; none are invented. Conflicts between sources and rules we
+# left out are listed in README "Needs clinical review".
+
+sources:
+  sba:
+    title: "MoHFW, Guidelines for Antenatal Care and Skilled Attendance at Birth by ANMs/LHVs/SNs (2010)"
+    file: data/protocols/mohfw_sba_guidelines_anc_skilled_attendance_2010.pdf
+    url: https://nhm.gov.in/images/pdf/programmes/maternal-health/guidelines/sba_guidelines_for_skilled_attendance_at_birth.pdf
+    short: {en: "MoHFW ANC/SBA guidelines", hi: "MoHFW ANC guideline", mr: "MoHFW ANC मार्गदर्शक"}
+  mod6:
+    title: "NHSRC, ASHA Module 6: Skills that Save Lives"
+    file: data/protocols/asha_module6_skills_that_save_lives_nhsrc.pdf
+    url: https://www.nhsrcindia.org/sites/default/files/2021-05/Skills%20that%20Save%20Lives%20ASHA%20Module%206%20English.pdf
+    short: {en: "ASHA Module 6", hi: "ASHA module 6", mr: "ASHA मॉड्यूल 6"}
+  induction:
+    title: "NHM, Induction Training Module for ASHAs (Modules 1-5 consolidated)"
+    file: data/protocols/asha_induction_module_english.pdf
+    url: https://nhm.gov.in/images/pdf/communitisation/asha/ASHA_Induction_Module_English.pdf
+    short: {en: "ASHA Induction Module", hi: "ASHA induction module", mr: "ASHA इंडक्शन मॉड्यूल"}
+  mcp:
+    title: "MoHFW/NHM, Mother and Child Protection Card (English)"
+    file: data/protocols/mcp_card_english_nhm.pdf
+    url: https://nhm.gov.in/New_Updates_2018/NHM_Components/Immunization/Guildelines_for_immunization/MCP_Card_English_version.pdf
+    short: {en: "MCP card", hi: "MCP card", mr: "MCP कार्ड"}
+
+required_vitals: [bp_systolic, bp_diastolic]
+
+vitals:
+  # plausible = input validation only (implausible -> ask again), not clinical thresholds.
+  bp_systolic: {unit: mmHg, plausible: [60, 260]}
+  bp_diastolic: {unit: mmHg, plausible: [30, 160]}
+  hb: {unit: g/dL, plausible: [3, 20]}
+  temperature_c: {unit: "°C", plausible: [34, 43]}
+  weight_kg: {unit: kg, plausible: [28, 160]}
+  pulse_bpm: {unit: bpm, plausible: [40, 180]}
+
+symptoms:
+  convulsions: {en: "convulsions / fits", hi: "दौरे / झटके (mirgi jaisa)", mr: "झटके / आकडी", ta: "வலிப்பு / ஃபிட்ஸ்"}
+  vaginal_bleeding: {en: "bleeding from vagina", hi: "योनि से खून आना", mr: "योनीमार्गातून रक्तस्राव", ta: "யோனி வழியே இரத்தப்போக்கு"}
+  severe_headache: {en: "severe headache", hi: "तेज़ सिर दर्द", mr: "तीव्र डोकेदुखी", ta: "கடுமையான தலைவலி"}
+  blurred_vision: {en: "blurred vision / spots before eyes", hi: "धुंधला दिखना", mr: "अंधुक दिसणे", ta: "மங்கலான பார்வை"}
+  upper_abdominal_pain: {en: "upper abdominal (epigastric) pain", hi: "पेट के ऊपर दर्द", mr: "पोटाच्या वरच्या भागात दुखणे", ta: "மேல் வயிற்று வலி"}
+  severe_abdominal_pain: {en: "continuous severe abdominal pain", hi: "लगातार तेज़ पेट दर्द", mr: "सतत तीव्र पोटदुखी", ta: "தொடர் கடுமையான வயிற்று வலி"}
+  reduced_fetal_movement: {en: "baby moving less / not moving", hi: "बच्चे का हिलना कम या बंद", mr: "बाळाची हालचाल कमी/बंद", ta: "குழந்தையின் அசைவு குறைவு / இல்லை"}
+  leaking_fluid: {en: "water broke / leaking fluid without labour pain", hi: "पानी की थैली फटना / पानी आना", mr: "पाणमोट फुटणे / पाणी जाणे", ta: "பனிக்குடம் உடைதல் / நீர் கசிவு"}
+  swelling_face_hands: {en: "swelling of face or hands", hi: "चेहरे या हाथों पर सूजन", mr: "चेहरा किंवा हातांवर सूज", ta: "முகம் அல்லது கைகளில் வீக்கம்"}
+  swelling_feet: {en: "swelling of feet only", hi: "पैरों में सूजन", mr: "पायांवर सूज", ta: "கால்களில் மட்டும் வீக்கம்"}
+  fever: {en: "fever (not measured)", hi: "बुखार", mr: "ताप", ta: "காய்ச்சல்"}
+  breathlessness_at_rest: {en: "breathless even at rest", hi: "आराम में भी सांस फूलना", mr: "विश्रांतीतही दम लागणे", ta: "ஓய்விலும் மூச்சுத்திணறல்"}
+  painful_urination: {en: "pain or burning when urinating", hi: "पेशाब में जलन", mr: "लघवीला जळजळ", ta: "சிறுநீர் கழிக்கும்போது எரிச்சல்"}
+  headache: {en: "mild headache", hi: "हल्का सिर दर्द", mr: "थोडी डोकेदुखी", ta: "லேசான தலைவலி"}
+  fatigue: {en: "tiredness / weakness", hi: "थकान / कमजोरी", mr: "थकवा / अशक्तपणा", ta: "சோர்வு / பலவீனம்"}
+  vomiting: {en: "vomiting", hi: "उल्टी", mr: "उलटी", ta: "வாந்தி"}
+
+rules:
+  # ---------------------------------------------------------------- RED
+  - id: R-CONVULSIONS
+    level: RED
+    when: {symptom: convulsions}
+    explain:
+      en: "Convulsions in pregnancy: refer to FRU at once (assume eclampsia)."
+      hi: "गर्भावस्था में दौरे: तुरंत FRU भेजें।"
+      mr: "गरोदरपणात झटके: लगेच FRU ला पाठवा."
+      ta: "கர்ப்ப காலத்தில் வலிப்பு: உடனடியாக FRU மருத்துவமனைக்கு அனுப்பவும்."
+    source: {doc: sba, page: "p. 29 (PDF p. 42), Box 7", quote: "Convulsions or loss of consciousness"}
+
+  - id: R-BLEEDING
+    level: RED
+    when: {symptom: vaginal_bleeding}
+    explain:
+      en: "Any vaginal bleeding in pregnancy needs immediate referral."
+      hi: "गर्भावस्था में कितना भी खून आए: तुरंत रेफर करें।"
+      mr: "गरोदरपणात थोडाही रक्तस्राव: लगेच रेफर करा."
+      ta: "கர்ப்ப காலத்தில் எந்த இரத்தப்போக்கும் இருந்தால் உடனடியாக மருத்துவமனைக்கு அனுப்பவும்."
+    source: {doc: mod6, page: "p. 30 (PDF p. 32)", quote: "Bleeding from vagina — Bleeding - any amount (bright red bleeding or clots or tissue)"}
+
+  - id: R-BP-140-90
+    level: RED
+    when: {any: [{vital: bp_systolic, gte: 140}, {vital: bp_diastolic, gte: 90}]}
+    explain:
+      en: "BP 140/90 or more is high blood pressure in pregnancy: refer to the Medical Officer."
+      hi: "BP 140/90 या उससे ज़्यादा: गर्भावस्था में हाई BP, डॉक्टर को रेफर करें।"
+      mr: "BP 140/90 किंवा जास्त: गरोदरपणात उच्च रक्तदाब, वैद्यकीय अधिकाऱ्यांकडे पाठवा."
+      ta: "BP 140/90 அல்லது அதற்கு மேல்: கர்ப்ப கால உயர் இரத்த அழுத்தம், மருத்துவ அதிகாரிக்கு அனுப்பவும்."
+    source: {doc: sba, page: "p. 18 (PDF p. 31)", quote: "systolic blood pressure to be 140 mmHg or more and/or the diastolic blood pressure to be 90 mmHg or more ... If the woman has high blood pressure but no urine albumin, she should be referred to the MO at 24 hours PHC."}
+
+  - id: R-DBP-110
+    level: RED
+    when: {vital: bp_diastolic, gt: 110}
+    explain:
+      en: "Diastolic BP above 110 points to imminent eclampsia: refer immediately."
+      hi: "नीचे वाला BP 110 से ऊपर: एक्लेम्पसिया का खतरा, तुरंत रेफर करें।"
+      mr: "खालचा BP 110 पेक्षा जास्त: एक्लॅम्पसियाचा धोका, लगेच रेफर करा."
+      ta: "கீழ் BP 110-க்கு மேல்: எக்லாம்சியா அபாயம், உடனடியாக அனுப்பவும்."
+    source: {doc: sba, page: "p. 18 (PDF p. 31)", quote: "If the diastolic blood pressure of the woman is above 110 mmHg, it is a danger sign that points towards imminent eclampsia."}
+
+  - id: R-PE-SIGNS
+    level: RED
+    when:
+      all:
+        - any: [{vital: bp_systolic, gte: 140}, {vital: bp_diastolic, gte: 90}]
+        - any: [{symptom: severe_headache}, {symptom: blurred_vision}, {symptom: upper_abdominal_pain}, {symptom: swelling_face_hands}]
+    explain:
+      en: "High BP with headache, blurred vision, upper abdominal pain or face swelling: signs of pre-eclampsia, take her urgently."
+      hi: "हाई BP के साथ सिर दर्द/धुंधला दिखना/सूजन: प्री-एक्लेम्पसिया के लक्षण, तुरंत ले जाएं।"
+      mr: "उच्च BP सोबत डोकेदुखी/अंधुक दिसणे/सूज: प्री-एक्लॅम्पसियाची लक्षणे, लगेच न्या."
+      ta: "உயர் BP உடன் தலைவலி/மங்கலான பார்வை/முக வீக்கம்: ப்ரீ-எக்லாம்சியா அறிகுறி, உடனடியாக மருத்துவமனைக்கு அழைத்துச் செல்லவும்."
+    source: {doc: sba, page: "p. 79 (PDF p. 92), Box 18", quote: "take her urgently to the PHC/FRU if there are danger signs such as: Headache ... Visual disturbances ... Upper abdominal pain / Oedema, especially of the face"}
+
+  - id: R-HB-LT7
+    level: RED
+    when: {vital: hb, lt: 7}
+    explain:
+      en: "Haemoglobin below 7 g/dL is severe anaemia: refer to the MO at the FRU."
+      hi: "Hb 7 से कम: गंभीर खून की कमी (severe anaemia), FRU रेफर करें।"
+      mr: "Hb 7 पेक्षा कमी: तीव्र रक्तक्षय, FRU ला रेफर करा."
+      ta: "Hb 7-க்கு குறைவு: கடுமையான இரத்த சோகை, FRU மருத்துவ அதிகாரிக்கு அனுப்பவும்."
+    source: {doc: sba, page: "p. 25 (PDF p. 38)", quote: "Women with severe anaemia (haemoglobin of less than 7 g/dl) ... should be started on the therapeutic dose of IFA and referred immediately to the MO in the FRU"}
+
+  - id: R-FETAL-MOVEMENT
+    level: RED
+    when: {symptom: reduced_fetal_movement}
+    explain:
+      en: "Decreased or absent fetal movements: refer to FRU."
+      hi: "बच्चे का हिलना कम या बंद: FRU रेफर करें।"
+      mr: "बाळाची हालचाल कमी/बंद: FRU ला रेफर करा."
+      ta: "குழந்தையின் அசைவு குறைந்துள்ளது அல்லது இல்லை: FRU மருத்துவமனைக்கு அனுப்பவும்."
+    source: {doc: sba, page: "p. 29 (PDF p. 42), Box 7", quote: "Decreased or absent foetal movements"}
+
+  - id: R-ABDO-PAIN
+    level: RED
+    when: {symptom: severe_abdominal_pain}
+    explain:
+      en: "Continuous severe abdominal pain: refer to FRU."
+      hi: "लगातार तेज़ पेट दर्द: FRU रेफर करें।"
+      mr: "सतत तीव्र पोटदुखी: FRU ला रेफर करा."
+      ta: "தொடர் கடுமையான வயிற்று வலி: FRU மருத்துவமனைக்கு அனுப்பவும்."
+    source: {doc: sba, page: "p. 30 (PDF p. 43), Box 7", quote: "Continuous severe abdominal pain"}
+
+  - id: R-WATER-BREAK
+    level: RED
+    when: {symptom: leaking_fluid}
+    explain:
+      en: "Water bag burst without labour pains: take her to hospital immediately."
+      hi: "बिना दर्द के पानी की थैली फटी: तुरंत अस्पताल ले जाएं।"
+      mr: "कळा नसताना पाणमोट फुटली: लगेच रुग्णालयात न्या."
+      ta: "பிரசவ வலியின்றி பனிக்குடம் உடைந்தது: உடனடியாக மருத்துவமனைக்கு அழைத்துச் செல்லவும்."
+    source: {doc: mcp, page: "PDF p. 4", quote: "Bursting of water bag without labour pains"}
+
+  - id: R-FACE-HAND-SWELLING
+    level: RED
+    when: {symptom: swelling_face_hands}
+    explain:
+      en: "Swelling of face or hands is abnormal in pregnancy: refer immediately."
+      hi: "चेहरे/हाथों पर सूजन: तुरंत रेफर करें।"
+      mr: "चेहरा/हातांवर सूज: लगेच रेफर करा."
+      ta: "முகம் அல்லது கைகளில் வீக்கம் ஆபத்தான அறிகுறி: உடனடியாக மருத்துவமனைக்கு அனுப்பவும்."
+    source: {doc: sba, page: "p. 18 (PDF p. 31)", quote: "Any oedema of the face, hands, abdominal wall and vulva is abnormal. ... She must be referred immediately for further investigations."}
+
+  - id: R-TEMP-GT38
+    level: RED
+    when: {vital: temperature_c, gt: 38}
+    explain:
+      en: "Temperature above 38°C in pregnancy: refer to FRU."
+      hi: "बुखार 38°C से ज़्यादा: FRU रेफर करें।"
+      mr: "ताप 38°C पेक्षा जास्त: FRU ला रेफर करा."
+      ta: "38°C-க்கு மேல் காய்ச்சல்: FRU மருத்துவமனைக்கு அனுப்பவும்."
+    source: {doc: sba, page: "p. 30 (PDF p. 43), Box 7", quote: "Temperature more than 38°C"}
+
+  - id: R-BREATHLESS
+    level: RED
+    when: {symptom: breathlessness_at_rest}
+    explain:
+      en: "Breathless at rest: refer to a 24-hour PHC."
+      hi: "आराम में भी सांस फूलना: 24 घंटे वाले PHC रेफर करें।"
+      mr: "विश्रांतीतही दम लागणे: 24 तास PHC ला रेफर करा."
+      ta: "ஓய்விலும் மூச்சுத்திணறல்: 24 மணி நேர PHC-க்கு அனுப்பவும்."
+    source: {doc: sba, page: "p. 29 (PDF p. 42), Box 7", quote: "Breathlessness at rest"}
+
+  # ---------------------------------------------------------------- YELLOW
+  - id: Y-HB-7-11
+    level: YELLOW
+    when: {all: [{vital: hb, gte: 7}, {vital: hb, lt: 11}]}
+    explain:
+      en: "Haemoglobin 7 to below 11 g/dL is moderate anaemia: two IFA tablets a day for three months, re-check."
+      hi: "Hb 7 से 11 के बीच: मध्यम खून की कमी, रोज़ 2 IFA गोली 3 महीने, फिर जांच।"
+      mr: "Hb 7 ते 11 दरम्यान: मध्यम रक्तक्षय, रोज 2 IFA गोळ्या 3 महिने, पुन्हा तपासणी."
+      ta: "Hb 7 முதல் 11 வரை: மிதமான இரத்த சோகை, தினமும் 2 IFA மாத்திரை 3 மாதங்களுக்கு கொடுத்து மீண்டும் பரிசோதிக்கவும்."
+    source: {doc: sba, page: "p. 25 (PDF p. 38)", quote: "If a woman is anaemic (haemoglobin less than 11 g/dl) or has pallor, she needs two IFA tablets per day for three months."}
+
+  - id: Y-FEVER
+    level: YELLOW
+    when: {symptom: fever}
+    explain:
+      en: "Fever reported but not measured: give paracetamol; if no relief in 48 hours refer to PHC. Measure temperature."
+      hi: "बुखार (नापा नहीं): पैरासिटामोल दें, 48 घंटे में आराम न हो तो PHC भेजें। तापमान नापें।"
+      mr: "ताप (मोजला नाही): पॅरासिटामॉल द्या, 48 तासांत आराम नसेल तर PHC ला पाठवा. तापमान मोजा."
+      ta: "காய்ச்சல் (அளவிடப்படவில்லை): பாராசிட்டமால் கொடுத்து வெப்பநிலை அளவிடவும்; 48 மணி நேரத்தில் குறையவில்லை எனில் PHC-க்கு அனுப்பவும்."
+    source: {doc: mod6, page: "p. 31 (PDF p. 33)", quote: "Fever — Skin warm to touch, Temp > 100 degree F (37.8 degree Celsius) — Give paracetamol tablet. If no relief after 48 hours, refer to PHC."}
+
+  - id: Y-URINE-BURNING
+    level: YELLOW
+    when: {symptom: painful_urination}
+    explain:
+      en: "Pain or burning when urinating: if no relief after 24 hours, refer to PHC."
+      hi: "पेशाब में जलन: 24 घंटे में आराम न हो तो PHC भेजें।"
+      mr: "लघवीला जळजळ: 24 तासांत आराम नसेल तर PHC ला पाठवा."
+      ta: "சிறுநீர் கழிக்கும்போது எரிச்சல்: 24 மணி நேரத்தில் சரியாகவில்லை என்றால் PHC-க்கு அனுப்பவும்."
+    source: {doc: mod6, page: "p. 31 (PDF p. 33)", quote: "Pain/burning when urinating ... If no relief after 24 hours, refer to PHC."}
+
+  - id: Y-AGE
+    level: YELLOW
+    when: {any: [{flag: age_under_19}, {flag: age_over_40}]}
+    explain:
+      en: "Mother under 19 or over 40: higher risk, counsel for institutional delivery."
+      hi: "माँ की उम्र 19 से कम या 40 से ज़्यादा: ज़्यादा जोखिम, अस्पताल में डिलीवरी की सलाह।"
+      mr: "आईचे वय 19 पेक्षा कमी किंवा 40 पेक्षा जास्त: जास्त धोका, दवाखान्यात प्रसूतीचा सल्ला."
+      ta: "தாயின் வயது 19-க்கு கீழ் அல்லது 40-க்கு மேல்: அதிக ஆபத்து, மருத்துவமனை பிரசவத்திற்கு ஆலோசனை வழங்கவும்."
+    source: {doc: induction, page: "p. 69 (PDF p. 71)", quote: "Adolescent girls (below 19 years of age) / Women who are over 40 years of age"}
+
+  - id: Y-PARITY
+    level: YELLOW
+    when: {flag: three_or_more_children}
+    explain:
+      en: "Already has three children: higher risk, counsel for institutional delivery."
+      hi: "पहले से तीन बच्चे: ज़्यादा जोखिम, अस्पताल में डिलीवरी की सलाह।"
+      mr: "आधीच तीन मुले: जास्त धोका, दवाखान्यात प्रसूतीचा सल्ला."
+      ta: "ஏற்கனவே மூன்று குழந்தைகள்: அதிக ஆபத்து, மருத்துவமனை பிரசவத்திற்கு ஆலோசனை வழங்கவும்."
+    source: {doc: induction, page: "p. 69 (PDF p. 71)", quote: "Women who already have three children"}
